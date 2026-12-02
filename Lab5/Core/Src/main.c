@@ -69,8 +69,7 @@ uint8_t buffer_flag = 0;
 // Các biến toàn cục cho command parser
 uint8_t cmd_buffer[MAX_BUFFER_SIZE];
 uint8_t cmd_index = 0;
-uint8_t command_flag = 0;
-uint8_t command_data = 0; // 1: RST, 2: OK
+uint8_t command_flag = 0; // 1: RST, 2: OK
 
 typedef enum { INIT_STR, READ_STR } ParserState;
 ParserState parser_state = INIT_STR;
@@ -107,12 +106,10 @@ void command_parser_fsm() {
 
 				// Kiểm tra nội dung lệnh
 				if (cmd_index == 3 && cmd_buffer[0] == 'R' && cmd_buffer[1] == 'S' && cmd_buffer[2] == 'T') {
-					command_flag = 1;
-					command_data = 1; // Lệnh RST
+					command_flag = 1; // Lệnh RST
 					HAL_UART_Transmit(&huart2, (uint8_t *)"\r\n", 2, 1000);
 				} else if (cmd_index == 2 && cmd_buffer[0] == 'O' && cmd_buffer[1] == 'K') {
-					command_flag = 1;
-					command_data = 2; // Lệnh OK
+					command_flag = 2; // Lệnh OK
 					HAL_UART_Transmit(&huart2, (uint8_t *)"\r\n", 2, 1000);
 				}
 			} else {
@@ -130,7 +127,7 @@ void uart_communication_fsm() {
 
 	switch (uart_state) {
 		case UART_IDLE:
-			if (command_flag == 1 && command_data == 1) {
+			if (command_flag == 1) {
 				command_flag = 0;
 
 				// Đọc giá trị ADC, lưu lại và gửi đi
@@ -145,7 +142,7 @@ void uart_communication_fsm() {
 			break;
 
 		case UART_WAIT:
-			if (command_flag == 1 && command_data == 2) {
+			if (command_flag == 2) {
 				// Nhận được lệnh OK, kết thúc quá trình gửi
 				command_flag = 0;
 				uart_state = UART_IDLE;
