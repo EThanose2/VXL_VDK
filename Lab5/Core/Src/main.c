@@ -146,6 +146,12 @@ void uart_communication_fsm() {
 				// Nhận được lệnh OK, kết thúc quá trình gửi
 				command_flag = 0;
 				uart_state = UART_IDLE;
+			} else if (command_flag == 1) {
+				command_flag = 0;
+				adc_saved_value = HAL_ADC_GetValue(&hadc1);
+				len = sprintf(uart_str, "!ADC=%lu#\r\n", adc_saved_value);
+				HAL_UART_Transmit(&huart2, (uint8_t *)uart_str, len, 1000);
+				timeout_counter = HAL_GetTick();
 			} else if (HAL_GetTick() - timeout_counter >= 3000) {
 				// Nếu đã qua 3 giây (3000ms) mà không có OK
 				len = sprintf(uart_str, "!ADC=%lu#\r\n", adc_saved_value);
